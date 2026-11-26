@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A static, sample-data demo of a church management dashboard."
+    />
+    <meta name="theme-color" content="#f6f7f5" />
+    <title>Church Admin — Demo</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #242a25;
+        --muted: #788078;
+        --line: #e8eae5;
+        --paper: #fff;
+        --canvas: #f6f7f5;
+        --green: #355c45;
+        --green-dark: #294b38;
+        --green-pale: #eaf1eb;
+        --gold: #d3a454;
+        --gold-pale: #f8f0df;
+        --red: #b8594d;
+        --red-pale: #f8eae7;
+        --radius: 14px;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--canvas); color: var(--ink); }
+      button, input, select { font: inherit; }
+      button { cursor: pointer; }
+      button:focus-visible, input:focus-visible, select:focus-visible {
+        outline: 3px solid #d5e5d8;
+        outline-offset: 2px;
+      }
+      .app { display: flex; min-height: 100vh; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; z-index: 4; display: flex;
+        width: 248px; flex-direction: column; padding: 25px 16px 18px;
+        background: var(--green-dark); color: #fff;
+      }
+      .brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 28px; }
+      .brand-mark {
+        display: grid; width: 38px; height: 38px; place-items: center;
+        border: 1px solid #829786; border-radius: 12px; color: #f0dfb8;
+      }
+      .brand-mark svg { width: 22px; height: 22px; }
+      .brand-name { font-family: Georgia, "Times New Roman", serif; font-size: 17px; }
+      .brand-caption { margin-top: 2px; color: #b4c3b6; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+      .nav-label { padding: 10px 11px 8px; color: #a7b8a9; font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+      .nav { display: grid; gap: 3px; }
+      .nav button {
+        display: flex; width: 100%; align-items: center; gap: 12px;
+        padding: 10px 11px; border: 0; border-radius: 9px; background: transparent;
+        color: #dce5dc; text-align: left; font-size: 13px;
+      }
+      .nav button:hover { background: #ffffff12; }
+      .nav button.active { background: #ffffff19; color: #fff; }
+      .nav svg { width: 17px; height: 17px; color: #c4d2c4; }
+      .sidebar-bottom { margin-top: auto; }
+      .demo-card { margin: 10px 3px 14px; padding: 13px; border: 1px solid #ffffff20; border-radius: 11px; background: #ffffff0b; }
+      .demo-card strong { display: block; margin-bottom: 5px; color: #f1dfb8; font-size: 12px; }
+      .demo-card span { color: #d0dbd1; font-size: 11px; line-height: 1.5; }
+      .user-mini { display: flex; align-items: center; gap: 10px; padding: 14px 8px 0; border-top: 1px solid #ffffff20; }
+      .avatar { display: grid; flex: 0 0 auto; width: 34px; height: 34px; place-items: center; border-radius: 50%; background: #e9eee5; color: var(--green-dark); font-size: 11px; font-weight: 700; }
+      .user-mini strong { display: block; color: #fff; font-size: 12px; font-weight: 600; }
+      .user-mini small { color: #c3d0c4; font-size: 10px; }
+      .main { width: calc(100% - 248px); min-width: 0; margin-left: 248px; }
+      .topbar {
+        position: sticky; top: 0; z-index: 3; display: flex; height: 68px;
+        align-items: center; justify-content: space-between; padding: 0 36px;
+        border-bottom: 1px solid var(--line); background: #ffffffed; backdrop-filter: blur(12px);
+      }
+      .crumb { color: var(--muted); font-size: 12px; }
+      .crumb strong { color: var(--ink); font-weight: 600; }
+      .top-actions { display: flex; align-items: center; gap: 13px; }
+      .date-label { color: var(--muted); font-size: 12px; }
+      .top-avatar { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #e5e9e2; border-radius: 50%; background: #f0f3ed; color: var(--green); font-size: 11px; font-weight: 700; }
+      .mobile-menu { display: none; border: 0; background: transparent; color: var(--ink); }
+      .content { width: min(1200px, 100%); margin: auto; padding: 32px 36px 48px; }
+      .demo-banner { display: flex; align-items: center; gap: 9px; margin-bottom: 24px; padding: 10px 13px; border: 1px solid #e9ddc0; border-radius: 10px; background: #fbf7ed; color: #776137; font-size: 11px; }
+      .demo-dot { width: 7px; height: 7px; border-radius: 50%; background: #c29544; }
+      .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 25px; }
+      .eyebrow { margin-bottom: 7px; color: var(--green); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      h1 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 3vw, 34px); font-weight: 400; letter-spacing: -.035em; }
+      .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+      .button {
+        display: inline-flex; min-height: 38px; align-items: center; justify-content: center;
+        gap: 8px; padding: 0 14px; border: 1px solid var(--green);
+        border-radius: 8px; background: var(--green); color: #fff;
+        font-size: 12px; font-weight: 600;
+      }
+      .button:hover { background: var(--green-dark); }
+      .button svg { width: 15px; height: 15px; }
+      .button-light { border-color: var(--line); background: #fff; color: var(--ink); }
+      .button-light:hover { background: #f5f6f3; }
+      .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+      .card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+      .metric { padding: 17px 18px 15px; }
+      .metric-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+      .metric-icon { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 9px; background: var(--green-pale); color: var(--green); }
+      .metric-icon.gold { background: var(--gold-pale); color: #9c7435; }
+      .metric-icon.red { background: var(--red-pale); color: var(--red); }
+      .metric-icon svg { width: 16px; height: 16px; }
+      .metric-value { margin-top: 11px; font-family: Georgia, "Times New Roman", serif; font-size: 27px; letter-spacing: -.04em; }
+      .metric-foot { display: flex; align-items: center; gap: 5px; margin-top: 4px; color: var(--muted); font-size: 10px; }
+      .positive { color: var(--green); font-weight: 600; }
+      .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(250px, .85fr); gap: 16px; }
+      .card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 19px 13px; }
+      .card-heading h2 { margin: 0; font-size: 13px; font-weight: 650; }
+      .card-heading p { margin: 4px 0 0; color: var(--muted); font-size: 10px; }
+      .select { min-height: 31px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: #fff; color: #586159; font-size: 10px; }
+      .chart-wrap { padding: 3px 18px 16px; }
+      .chart { display: flex; height: 192px; align-items: flex-end; justify-content: space-around; gap: 10px; padding: 12px 3px 0; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0, transparent 46px, #f0f1ee 47px, transparent 48px); }
+      .bar-group { display: flex; height: 100%; flex: 1; align-items: flex-end; justify-content: center; gap: 4px; }
+      .bar { width: min(21px, 35%); min-height: 8px; border-radius: 4px 4px 0 0; background: #cfd9ce; }
+      .bar.accent { background: var(--green); }
+      .chart-labels { display: flex; justify-content: space-around; padding: 8px 2px 0; color: #899087; font-size: 9px; }
+      .legend { display: flex; gap: 14px; padding: 13px 20px 17px; color: var(--muted); font-size: 10px; }
+      .legend span { display: flex; align-items: center; gap: 6px; }
+      .legend i { width: 7px; height: 7px; border-radius: 2px; background: #cfd9ce; }
+      .legend i.accent { background: var(--green); }
+      .event-list { display: grid; gap: 0; padding: 0 18px 7px; }
+      .event { display: flex; align-items: center; gap: 11px; padding: 11px 0; border-bottom: 1px solid #f0f1ee; }
+      .event:last-child { border-bottom: 0; }
+      .event-date { display: grid; width: 38px; height: 40px; flex: 0 0 auto; align-content: center; justify-items: center; border: 1px solid #e9ebe5; border-radius: 9px; background: #fafbf9; }
+      .event-date b { color: var(--green); font-size: 14px; line-height: 1.1; }
+      .event-date small { margin-top: 2px; color: var(--muted); font-size: 8px; text-transform: uppercase; }
+      .event-copy { min-width: 0; flex: 1; }
+      .event-copy strong { display: block; overflow: hidden; font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+      .event-copy small { color: var(--muted); font-size: 9px; }
+      .pill { display: inline-flex; align-items: center; padding: 4px 8px; border-radius: 99px; background: var(--green-pale); color: var(--green); font-size: 9px; font-weight: 600; white-space: nowrap; }
+      .pill.gold { background: var(--gold-pale); color: #86652c; }
+      .pill.red { background: var(--red-pale); color: var(--red); }
+      .lower-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(250px, 1fr); gap: 16px; margin-top: 16px; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; text-align: left; }
+      th { padding: 10px 17px; border-top: 1px solid #f0f1ee; border-bottom: 1px solid #f0f1ee; background: #fafbf9; color: #818980; font-size: 9px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+      td { padding: 11px 17px; border-bottom: 1px solid #f0f1ee; color: #4a514b; font-size: 10px; white-space: nowrap; }
+      tr:last-child td { border-bottom: 0; }
+      .person { display: flex; align-items: center; gap: 9px; }
+      .person .avatar { width: 29px; height: 29px; font-size: 9px; }
+      .person strong { display: block; color: var(--ink); font-size: 10px; font-weight: 600; }
+      .person small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; }
+      .activity { display: grid; padding: 2px 19px 10px; }
+      .activity-item { display: flex; gap: 10px; padding: 11px 0; border-bottom: 1px solid #f0f1ee; }
+      .activity-item:last-child { border-bottom: 0; }
+      .activity-dot { width: 8px; height: 8px; flex: 0 0 auto; margin-top: 4px; border-radius: 50%; background: #a4baa6; }
+      .activity-item p { margin: 0; color: #505851; font-size: 10px; line-height: 1.5; }
+      .activity-item small { color: #929991; font-size: 9px; }
+      .section-card { overflow: hidden; }
+      .section-tools { display: flex; gap: 8px; align-items: center; }
+      .search { width: min(220px, 34vw); min-height: 36px; padding: 0 11px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); font-size: 11px; }
+      .empty { padding: 28px; color: var(--muted); text-align: center; font-size: 12px; }
+      .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+      .summary { padding: 16px; }
+      .summary span { color: var(--muted); font-size: 10px; }
+      .summary strong { display: block; margin-top: 8px; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 400; }
+      .report-bars { display: grid; gap: 16px; padding: 4px 20px 22px; }
+      .report-row { display: grid; grid-template-columns: 90px 1fr 50px; align-items: center; gap: 12px; color: #586159; font-size: 10px; }
+      .track { height: 8px; overflow: hidden; border-radius: 8px; background: #edf0ea; }
+      .track span { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+      .report-row b { text-align: right; font-size: 10px; font-weight: 600; }
+      .toast { position: fixed; right: 24px; bottom: 24px; z-index: 9; padding: 12px 16px; border-radius: 10px; background: var(--green-dark); color: white; box-shadow: 0 8px 28px #14271d30; font-size: 12px; }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 18px; background: #19221ccc; }
+      .modal { width: min(420px, 100%); padding: 22px; border-radius: 16px; background: #fff; box-shadow: 0 16px 55px #0003; }
+      .modal h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 23px; font-weight: 400; }
+      .modal p { margin: 6px 0 18px; color: var(--muted); font-size: 11px; }
+      .field { display: grid; gap: 6px; margin-top: 12px; }
+      .field label { color: #59615a; font-size: 10px; font-weight: 600; }
+      .field input, .field select { min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: white; font-size: 12px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 19px; }
+      @media (max-width: 1000px) {
+        .sidebar { width: 220px; }
+        .main { width: calc(100% - 220px); margin-left: 220px; }
+        .content { padding-right: 22px; padding-left: 22px; }
+        .topbar { padding-right: 22px; padding-left: 22px; }
+        .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 720px) {
+        .sidebar { width: 248px; transform: translateX(-100%); transition: transform 180ms ease; box-shadow: 14px 0 32px #17251c22; }
+        .sidebar.open { transform: translateX(0); }
+        .main { width: 100%; margin-left: 0; }
+        .topbar { height: 59px; padding: 0 16px; }
+        .mobile-menu { display: inline-grid; width: 32px; height: 32px; place-items: center; }
+        .crumb { margin-right: auto; }
+        .top-actions { gap: 8px; }
+        .date-label { display: none; }
+        .content { padding: 22px 15px 34px; }
+        .demo-banner { align-items: flex-start; line-height: 1.5; }
+        .page-heading { align-items: flex-start; }
+        .heading-action { align-self: flex-end; }
+        .dashboard-grid, .lower-grid { grid-template-columns: 1fr; }
+        .metrics { gap: 9px; }
+        .metric { padding: 13px; }
+        .metric-value { font-size: 23px; }
+        .metric-top { font-size: 10px; }
+        .summary-grid { gap: 8px; }
+        .summary { padding: 12px; }
+        .summary strong { font-size: 18px; }
+        .section-tools { align-items: stretch; flex-direction: column; }
+        .section-tools .search { width: 100%; }
+        .page-heading .button { min-height: 35px; padding: 0 10px; font-size: 10px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3v18M7 8h10M5 21h14"/><path d="M7 21V8a5 5 0 0 1 10 0v13"/></svg>
+          </div>
+          <div><div class="brand-name">Grace Community</div><div class="brand-caption">Church admin</div></div>
+        </div>
+        <div class="nav-label">Workspace</div>
+        <nav class="nav" id="nav" aria-label="Workspace sections"></nav>
+        <div class="sidebar-bottom">
+          <div class="demo-card"><strong>Sample data only</strong><span>This is a visual demo. Nothing is saved to a database.</span></div>
+          <div class="user-mini"><div class="avatar">JD</div><div><strong>Jordan Davis</strong><small>Church administrator</small></div></div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <button class="mobile-menu" id="menuToggle" aria-label="Open navigation" aria-expanded="false">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="crumb">Workspace <span aria-hidden="true">/</span> <strong id="breadcrumb">Dashboard</strong></div>
+          <div class="top-actions"><span class="date-label" id="today"></span><div class="top-avatar" aria-label="Jordan Davis">JD</div></div>
+        </header>
+        <div class="content">
+          <div class="demo-banner"><span class="demo-dot" aria-hidden="true"></span><span><strong>Demo mode</strong> — All information is sample data. Changes are temporary and reset when you refresh.</span></div>
+          <div id="view"></div>
+        </div>
+      </main>
+    </div>
+    <div id="overlay"></div>
+    <script>
+      const icons = {
+        dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+        members: '<path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+        attendance: '<path d="M8 3v4m8-4v4M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/><path d="m9 15 2 2 4-4"/>',
+        giving: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/><path d="M12 8v7m-2-2 2 2 2-2"/>',
+        expenses: '<path d="M4 7h16v13H4zM4 7l2-4h12l2 4"/><path d="M9 12h6m-6 4h4"/>',
+        events: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
+        reports: '<path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/>',
+        users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-1a6 6 0 0 1 12 0v1Zm13-9a3 3 0 1 0 0-6m1 9a5 5 0 0 1 4 5"/>',
+        settings: '<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1L13 7h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1-.1 2.4Z"/>'
+      };
+      const sections = [
+        ["dashboard", "Dashboard"], ["members", "Members"], ["attendance", "Attendance"],
+        ["giving", "Tithes & Offering"], ["giving", "Donations"], ["expenses", "Expenses"],
+        ["events", "Events"], ["reports", "Reports"], ["users", "Users & Roles"],
+        ["settings", "Settings"]
+      ];
+      const members = [
+        { name: "Olivia Bennett", email: "olivia.bennett@example.org", group: "Worship", since: "Jan 12, 2022", status: "Active" },
+        { name: "Noah Williams", email: "noah.williams@example.org", group: "Welcome Team", since: "Mar 03, 2021", status: "Active" },
+        { name: "Ava Thompson", email: "ava.thompson@example.org", group: "Youth", since: "Sep 19, 2023", status: "Active" },
+        { name: "Liam Anderson", email: "liam.anderson@example.org", group: "Community Care", since: "Jun 08, 2020", status: "Active" },
+        { name: "Sophia Martinez", email: "sophia.martinez@example.org", group: "Worship", since: "Feb 14, 2024", status: "New" },
+        { name: "Elijah Johnson", email: "elijah.johnson@example.org", group: "Men's Fellowship", since: "Nov 25, 2019", status: "Active" }
+      ];
+      const giving = [
+        { name: "Sunday Service", person: "Olivia Bennett", amount: "$420.00", date: "Nov 22, 2026", status: "Recorded" },
+        { name: "Weekly Offering", person: "Noah Williams", amount: "$185.00", date: "Nov 22, 2026", status: "Recorded" },
+        { name: "Building Fund", person: "Ava Thompson", amount: "$1,000.00", date: "Nov 21, 2026", status: "Recorded" },
+        { name: "Thanksgiving Gift", person: "Liam Anderson", amount: "$250.00", date: "Nov 20, 2026", status: "Pending" },
+        { name: "Sunday Service", person: "Sophia Martinez", amount: "$125.00", date: "Nov 15, 2026", status: "Recorded" }
+      ];
+      const events = [
+        { day: "29", month: "NOV", name: "Sunday Worship Service", meta: "Sun, Nov 29 · 9:00 AM", type: "Worship" },
+        { day: "02", month: "DEC", name: "Midweek Prayer Gathering", meta: "Wed, Dec 02 · 6:30 PM", type: "Prayer" },
+        { day: "05", month: "DEC", name: "Community Food Pantry", meta: "Sat, Dec 05 · 10:00 AM", type: "Outreach" },
+        { day: "13", month: "DEC", name: "Christmas Choir Celebration", meta: "Sun, Dec 13 · 4:00 PM", type: "Worship" }
+      ];
+      const activities = [
+        ["Olivia Bennett was added as a new member", "Today, 10:42 AM"],
+        ["Sunday worship attendance was recorded", "Today, 9:18 AM"],
+        ["A donation was recorded for the Building Fund", "Yesterday, 3:25 PM"],
+        ["Community Food Pantry event was updated", "Nov 23, 2026"]
+      ];
+      let active = "Dashboard";
+      const icon = (name) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name] || icons.dashboard}</svg>`;
+      const initials = (name) => name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase();
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+      const nav = document.getElementById("nav");
+      const view = document.getElementById("view");
+      const breadcrumb = document.getElementById("breadcrumb");
+      const today = document.getElementById("today");
+      today.textContent = new Intl.DateTimeFormat("en", { weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(new Date());
+
+      function renderNav() {
+        nav.innerHTML = sections.map(([symbol, label]) => `<button type="button" class="${active === label ? "active" : ""}" data-section="${label}" ${active === label ? 'aria-current="page"' : ""}>${icon(symbol)}<span>${label}</span></button>`).join("");
+      }
+      function heading(title, subtitle, action = "") {
+        return `<div class="page-heading"><div><div class="eyebrow">Grace Community Church</div><h1>${title}</h1><p class="subtitle">${subtitle}</p></div>${action}</div>`;
+      }
+      function metric(label, value, note, symbol, tint = "") {
+        return `<article class="card metric"><div class="metric-top"><span>${label}</span><span class="metric-icon ${tint}">${icon(symbol)}</span></div><div class="metric-value">${value}</div><div class="metric-foot"><span class="positive">${note}</span><span>vs. last month</span></div></article>`;
+      }
+      function membersTable(rows) {
+        if (!rows.length) return '<div class="empty">No members match your search.</div>';
+        return `<div class="table-wrap"><table><thead><tr><th>Member</th><th>Group</th><th>Joined</th><th>Status</th></tr></thead><tbody>${rows.map((member) => `<tr><td><div class="person"><span class="avatar">${escapeHtml(initials(member.name))}</span><span><strong>${escapeHtml(member.name)}</strong><small>${escapeHtml(member.email)}</small></span></div></td><td>${escapeHtml(member.group)}</td><td>${escapeHtml(member.since)}</td><td><span class="pill ${member.status === "New" ? "gold" : ""}">${escapeHtml(member.status)}</span></td></tr>`).join("")}</tbody></table></div>`;
+      }
+      function givingTable(rows) {
+        return `<div class="table-wrap"><table><thead><tr><th>Description</th><th>Recorded by</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody>${rows.map((item) => `<tr><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.person)}</td><td>${escapeHtml(item.date)}</td><td><strong>${escapeHtml(item.amount)}</strong></td><td><span class="pill ${item.status === "Pending" ? "gold" : ""}">${escapeHtml(item.status)}</span></td></tr>`).join("")}</tbody></table></div>`;
+      }
+      function dashboard() {
+        const bars = [48, 62, 54, 72, 59, 81, 66, 75, 58, 88, 70, 96];
+        return `${heading("Welcome back, Jordan", "Here’s what’s happening in your church community this week.")}
+          <div class="metrics">
+            ${metric("Total members", "1,284", "+ 4.8%", "members")}
+            ${metric("Attendance this week", "846", "+ 2.3%", "attendance", "gold")}
+            ${metric("Giving this month", "$18,420", "+ 8.1%", "giving")}
+            ${metric("Upcoming events", "06", "2 this week", "events", "red")}
+          </div>
+          <div class="dashboard-grid">
+            <section class="card"><div class="card-heading"><div><h2>Attendance overview</h2><p>Weekly service attendance</p></div><select class="select" aria-label="Attendance period"><option>Last 12 weeks</option><option>Last 6 weeks</option></select></div>
+              <div class="chart-wrap"><div class="chart" role="img" aria-label="Attendance trend chart">${bars.map((height, index) => `<div class="bar-group"><div class="bar" style="height:${height * .76}%"></div><div class="bar accent" style="height:${Math.max(14, height * .92)}%"></div></div>`).join("")}</div><div class="chart-labels"><span>Sep 06</span><span>Sep 20</span><span>Oct 04</span><span>Oct 18</span><span>Nov 01</span><span>Nov 15</span><span>Nov 22</span></div></div>
+              <div class="legend"><span><i></i>First service</span><span><i class="accent"></i>Second service</span></div></section>
+            <section class="card"><div class="card-heading"><div><h2>Upcoming events</h2><p>What’s on the church calendar</p></div><button class="button button-light" data-section="Events" type="button">View all</button></div><div class="event-list">${events.slice(0, 3).map((event) => `<div class="event"><div class="event-date"><b>${event.day}</b><small>${event.month}</small></div><div class="event-copy"><strong>${event.name}</strong><small>${event.meta}</small></div></div>`).join("")}</div></section>
+          </div>
+          <div class="lower-grid">
+            <section class="card"><div class="card-heading"><div><h2>Recently added members</h2><p>Welcome new people to the community</p></div><button class="button button-light" data-section="Members" type="button">View members</button></div>${membersTable(members.slice(0, 4))}</section>
+            <section class="card"><div class="card-heading"><div><h2>Recent activity</h2><p>A quick look at recent updates</p></div></div><div class="activity">${activities.map(([text, time]) => `<div class="activity-item"><span class="activity-dot"></span><p>${text}<br><small>${time}</small></p></div>`).join("")}</div></section>
+          </div>`;
+      }
+      function directory(title) {
+        const data = title === "Members" ? members : title === "Users & Roles" ? members.slice(0, 3).map((person, index) => ({ ...person, group: ["Administrator", "Pastor", "Staff"][index] })) : members.slice(0, 4);
+        const addButton = title === "Members" ? '<button class="button" id="addMember"><span aria-hidden="true">+</span> Add member</button>' : "";
+        return `${heading(title, title === "Members" ? "Keep your church community connected and up to date." : "A sample directory for the church admin team.", addButton)}
+          <div class="summary-grid"><div class="card summary"><span>Total ${title.toLowerCase()}</span><strong>${title === "Members" ? "1,284" : "12"}</strong></div><div class="card summary"><span>Active</span><strong>${title === "Members" ? "1,196" : "10"}</strong></div><div class="card summary"><span>Added this month</span><strong>${title === "Members" ? "18" : "2"}</strong></div></div>
+          <section class="card section-card"><div class="card-heading"><div><h2>${title} directory</h2><p>Showing sample records for preview</p></div><div class="section-tools"><input id="memberSearch" class="search" type="search" placeholder="Search ${title.toLowerCase()}..." aria-label="Search ${title.toLowerCase()}" /></div></div><div id="memberTable">${membersTable(data)}</div></section>`;
+      }
+      function eventList() {
+        return `<div class="event-list">${events.map((event) => `<div class="event"><div class="event-date"><b>${event.day}</b><small>${event.month}</small></div><div class="event-copy"><strong>${event.name}</strong><small>${event.meta}</small></div><span class="pill">${event.type}</span></div>`).join("")}</div>`;
+      }
+      function reports() {
+        const rows = [["Sunday attendance", 82, "846"], ["Member engagement", 68, "68%"], ["Giving goal", 74, "$18.4k"], ["Volunteer participation", 57, "57%"]];
+        return `${heading("Reports & insights", "A sample overview of church activity and engagement.", '<button class="button button-light" data-toast="Reports are sample data in this demo." type="button">Export report</button>')}
+          <div class="summary-grid"><div class="card summary"><span>Average attendance</span><strong>812</strong></div><div class="card summary"><span>Giving this month</span><strong>$18,420</strong></div><div class="card summary"><span>Active volunteers</span><strong>142</strong></div></div>
+          <section class="card"><div class="card-heading"><div><h2>Community overview</h2><p>Illustrative measures for this month</p></div><select class="select" aria-label="Report period"><option>November 2026</option><option>October 2026</option></select></div><div class="report-bars">${rows.map(([label, amount, value]) => `<div class="report-row"><span>${label}</span><div class="track"><span style="width:${amount}%"></span></div><b>${value}</b></div>`).join("")}</div></section>`;
+      }
+      function finance(title) {
+        const isExpense = title === "Expenses";
+        const data = isExpense ? [
+          { name: "Community pantry supplies", person: "Liam Anderson", amount: "$340.00", date: "Nov 22, 2026", status: "Approved" },
+          { name: "Worship equipment", person: "Noah Williams", amount: "$780.00", date: "Nov 20, 2026", status: "Pending" },
+          { name: "Youth group materials", person: "Ava Thompson", amount: "$125.00", date: "Nov 18, 2026", status: "Approved" },
+          { name: "Facility maintenance", person: "Olivia Bennett", amount: "$560.00", date: "Nov 14, 2026", status: "Approved" }
+        ] : giving;
+        return `${heading(title, isExpense ? "A sample overview of church expenses." : "A sample overview of tithes and offerings.", '<button class="button" data-toast="This is a demo. No financial record was saved." type="button"><span aria-hidden="true">+</span> Add record</button>')}
+          <div class="summary-grid"><div class="card summary"><span>${isExpense ? "Expenses" : "Total received"} this month</span><strong>${isExpense ? "$6,284" : "$18,420"}</strong></div><div class="card summary"><span>Transactions</span><strong>${isExpense ? "24" : "186"}</strong></div><div class="card summary"><span>Pending review</span><strong>${isExpense ? "3" : "2"}</strong></div></div>
+          <section class="card section-card"><div class="card-heading"><div><h2>Recent records</h2><p>Sample transactions for interface preview</p></div></div>${givingTable(data)}</section>`;
+      }
+      function attendance() {
+        return `${heading("Attendance", "A sample snapshot of recent worship service attendance.", '<button class="button" data-toast="Attendance marking is disabled in this demo." type="button">Mark attendance</button>')}
+          <div class="summary-grid"><div class="card summary"><span>Present this week</span><strong>846</strong></div><div class="card summary"><span>First-time visitors</span><strong>23</strong></div><div class="card summary"><span>Average this month</span><strong>812</strong></div></div>
+          <section class="card section-card"><div class="card-heading"><div><h2>Recent services</h2><p>Sample attendance records</p></div></div><div class="table-wrap"><table><thead><tr><th>Service</th><th>Date</th><th>Present</th><th>Visitors</th><th>Status</th></tr></thead><tbody><tr><td>Sunday Worship · 9:00 AM</td><td>Nov 22, 2026</td><td>486</td><td>14</td><td><span class="pill">Recorded</span></td></tr><tr><td>Sunday Worship · 11:00 AM</td><td>Nov 22, 2026</td><td>360</td><td>9</td><td><span class="pill">Recorded</span></td></tr><tr><td>Midweek Gathering</td><td>Nov 18, 2026</td><td>172</td><td>3</td><td><span class="pill">Recorded</span></td></tr></tbody></table></div></section>`;
+      }
+      function settings() {
+        return `${heading("Settings", "Church profile and preferences for this interface demo.")}
+          <section class="card"><div class="card-heading"><div><h2>Church profile</h2><p>Example organization details</p></div></div><div class="report-bars"><div class="field"><label>Church name</label><input value="Grace Community Church" readonly /></div><div class="field"><label>Contact email</label><input value="hello@gracecommunity.example" readonly /></div><div class="field"><label>Timezone</label><select disabled><option>Eastern Time (ET)</option></select></div><p class="subtitle">Settings are read-only in this sample demo.</p></div></section>`;
+      }
+      function render() {
+        renderNav();
+        breadcrumb.textContent = active;
+        if (active === "Dashboard") view.innerHTML = dashboard();
+        else if (active === "Members" || active === "Users & Roles") view.innerHTML = directory(active);
+        else if (active === "Attendance") view.innerHTML = attendance();
+        else if (active === "Expenses" || active === "Donations" || active === "Tithes & Offering") view.innerHTML = finance(active);
+        else if (active === "Events") view.innerHTML = `${heading("Events", "Gather, grow, and serve together.", '<button class="button" data-toast="Event creation is disabled in this demo." type="button"><span aria-hidden="true">+</span> Add event</button>')}<section class="card"><div class="card-heading"><div><h2>Upcoming events</h2><p>Sample church calendar</p></div></div>${eventList()}</section>`;
+        else if (active === "Reports") view.innerHTML = reports();
+        else view.innerHTML = settings();
+      }
+      function showToast(message) {
+        const previous = document.querySelector(".toast");
+        if (previous) previous.remove();
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.setAttribute("role", "status");
+        toast.textContent = message;
+        document.body.append(toast);
+        window.setTimeout(() => toast.remove(), 2800);
+      }
+      function openMemberModal() {
+        document.getElementById("overlay").innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><form class="modal" id="memberForm"><h2>Add a member</h2><p>Add a temporary sample record. It will not be saved.</p><div class="field"><label for="newName">Full name</label><input id="newName" name="name" required autocomplete="name" /></div><div class="field"><label for="newEmail">Email address</label><input id="newEmail" name="email" type="email" required autocomplete="email" /></div><div class="field"><label for="newGroup">Ministry group</label><select id="newGroup" name="group"><option>Community</option><option>Worship</option><option>Welcome Team</option><option>Youth</option><option>Community Care</option></select></div><div class="modal-actions"><button class="button button-light" type="button" id="cancelMember">Cancel</button><button class="button" type="submit">Add to preview</button></div></form></div>`;
+        document.getElementById("newName").focus();
+      }
+      nav.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-section]");
+        if (!button) return;
+        active = button.dataset.section;
+        document.getElementById("sidebar").classList.remove("open");
+        document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
+        render();
+      });
+      view.addEventListener("click", (event) => {
+        const sectionButton = event.target.closest("[data-section]");
+        if (sectionButton) {
+          active = sectionButton.dataset.section;
+          render();
+          return;
+        }
+        if (event.target.closest("#addMember")) openMemberModal();
+        const toastButton = event.target.closest("[data-toast]");
+        if (toastButton) showToast(toastButton.dataset.toast);
+      });
+      view.addEventListener("input", (event) => {
+        if (event.target.id !== "memberSearch") return;
+        const query = event.target.value.trim().toLowerCase();
+        const filtered = members.filter((member) => [member.name, member.email, member.group, member.status].some((value) => value.toLowerCase().includes(query)));
+        document.getElementById("memberTable").innerHTML = membersTable(filtered);
+      });
+      document.getElementById("menuToggle").addEventListener("click", (event) => {
+        const sidebar = document.getElementById("sidebar");
+        const open = sidebar.classList.toggle("open");
+        event.currentTarget.setAttribute("aria-expanded", String(open));
+      });
+      document.getElementById("overlay").addEventListener("click", (event) => {
+        if (event.target.id === "modalBackdrop" || event.target.closest("#cancelMember")) document.getElementById("overlay").innerHTML = "";
+      });
+      document.getElementById("overlay").addEventListener("submit", (event) => {
+        if (event.target.id !== "memberForm") return;
+        event.preventDefault();
+        const values = new FormData(event.target);
+        members.unshift({ name: String(values.get("name")).trim(), email: String(values.get("email")).trim(), group: String(values.get("group")), since: "Today", status: "New" });
+        document.getElementById("overlay").innerHTML = "";
+        render();
+        showToast("Sample member added to this preview.");
+      });
+      render();
+    </script>
+  </body>
+</html>
