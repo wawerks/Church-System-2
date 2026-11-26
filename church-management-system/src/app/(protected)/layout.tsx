@@ -6,8 +6,9 @@ import type { Role } from "@/generated/prisma/enums";
 import { canManageUsers, canRequestFinancialVoid } from "@/lib/permissions";
 import { roleLabel } from "@/lib/role-label";
 import { prisma } from "@/lib/prisma";
+import { isDemoMode } from "@/lib/demo-mode";
 
-function MobileNav(props: { role: Role; pendingVoidCount: number }) {
+function MobileNav(props: { role: Role; pendingVoidCount: number; demoMode: boolean }) {
   const role = props.role;
   const items: Array<{
     href: string;
@@ -71,7 +72,13 @@ function MobileNav(props: { role: Role; pendingVoidCount: number }) {
           <div className="truncate text-sm font-semibold">Church Admin</div>
           <div className="truncate text-xs text-slate-600">{roleLabel(role)}</div>
         </div>
-        <LogoutButton />
+        {props.demoMode ? (
+          <span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-semibold text-amber-900">
+            DEMO
+          </span>
+        ) : (
+          <LogoutButton />
+        )}
       </div>
 
       <nav className="flex gap-2 overflow-x-auto px-3 pb-2">
@@ -102,6 +109,7 @@ export default async function ProtectedLayout({
   children: React.ReactNode;
 }>) {
   const session = await requireSession();
+  const demoMode = isDemoMode();
 
   let pendingVoidCount = 0;
   if (session.role === "ADMIN") {
@@ -121,11 +129,24 @@ export default async function ProtectedLayout({
           role={session.role}
           userName={session.name}
           pendingVoidCount={pendingVoidCount}
+          demoMode={demoMode}
         />
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <MobileNav role={session.role} pendingVoidCount={pendingVoidCount} />
+          <MobileNav
+            role={session.role}
+            pendingVoidCount={pendingVoidCount}
+            demoMode={demoMode}
+          />
           <main className="flex-1 overflow-y-auto p-4">
             <div className="min-h-full rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-5">
+              {demoMode ? (
+                <div className="mb-5 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-950">
+                  <strong className="font-semibold">Demo mode</strong>
+                  <span>
+                    Sample data only. This read-only preview is not connected to a database.
+                  </span>
+                </div>
+              ) : null}
               {children}
             </div>
           </main>
@@ -134,4 +155,3 @@ export default async function ProtectedLayout({
     </div>
   );
 }
-

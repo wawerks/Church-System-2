@@ -1,19 +1,27 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Static demo deployment
+## Read-only React demo
 
-The standalone frontend demo lives in [`static/index.html`](./static/index.html). It uses sample data in the browser and does not connect to the app's API or database. Demo edits are temporary and reset when the page is refreshed.
+The Next.js app supports a database-free preview using sample data. Set `DEMO_MODE=true` to bypass login, serve sample records through an in-memory read-only Prisma substitute, and show a demo notice. Mutations are rejected and no database connection is created. Leave this variable unset or set it to `false` for the regular database-backed application.
 
-To deploy only this demo from the repository on Vercel, create a **separate Vercel project** and configure it as follows:
+To run the preview locally in PowerShell:
 
-- **Root Directory:** `church-management-system/static`
-- **Framework Preset:** Other
-- **Build Command:** leave empty (no build is needed)
-- **Output Directory:** `.`
+```powershell
+$env:DEMO_MODE = "true"
+npm run dev
+```
 
-This keeps the existing Next.js app and database setup unchanged; the separate project serves only the static demo directory. Do not use the repository's root Vercel project configuration for this demo deployment.
+For a separate Vercel demo deployment, configure:
 
-For local preview, open `static/index.html` in a browser or serve the `static` directory with any static file server.
+- **Root Directory:** `church-management-system`
+- **Framework Preset:** Next.js
+- **Build Command:** `npm run build`
+- **Output Directory:** leave the default
+- **Environment Variable:** `DEMO_MODE=true`
+
+The project generates the Prisma client during install, which is required for Next.js to compile the existing server-rendered app. Vercel deploys this as a Next.js app, not as a plain static site, but demo mode does not require `DATABASE_URL` or a database service.
+
+The standalone visual mockup at [`static/index.html`](./static/index.html) remains available for simple static hosting, but it is a separate interface and is not the React app.
 
 ## Getting Started
 

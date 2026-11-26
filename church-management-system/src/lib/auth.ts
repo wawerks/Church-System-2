@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
 import { prisma } from "@/lib/prisma";
+import { isDemoMode } from "@/lib/demo-mode";
 
 export type Session = {
   userId: string;
@@ -12,6 +13,12 @@ export type Session = {
 };
 
 const COOKIE_NAME = "church_session";
+const DEMO_SESSION: Session = {
+  userId: "demo-user",
+  role: "PASTOR",
+  name: "Demo Viewer",
+  email: "demo@example.org",
+};
 
 function authSecret() {
   const secret = process.env.AUTH_SESSION_SECRET;
@@ -56,6 +63,8 @@ export function verifySessionToken(token: string): Session | null {
 }
 
 export async function getServerSession(): Promise<Session | null> {
+  if (isDemoMode()) return DEMO_SESSION;
+
   const cookieStore = await cookies();
   const token = cookieStore.get(COOKIE_NAME)?.value;
   if (!token) return null;
@@ -112,4 +121,3 @@ export async function signOutAndClearCookie() {
   const cookieStore = await cookies();
   cookieStore.delete(COOKIE_NAME);
 }
-

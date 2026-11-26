@@ -1,5 +1,7 @@
 import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { createDemoPrisma } from "@/lib/demo-prisma";
+import { isDemoMode } from "@/lib/demo-mode";
 
 // Prisma client singleton for dev (prevents exhausting DB connections on hot reload).
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
@@ -34,7 +36,12 @@ function createPrismaClient() {
 
 const cached = globalForPrisma.prisma;
 export const prisma =
-  cached && clientHasWorkbookModels(cached) ? cached : createPrismaClient();
+  isDemoMode()
+    ? (createDemoPrisma() as unknown as PrismaClient)
+    : cached && clientHasWorkbookModels(cached)
+      ? cached
+      : createPrismaClient();
 
-if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
-
+if (!isDemoMode() && process.env.NODE_ENV !== "production") {
+  globalForPrisma.prisma = prisma;
+}

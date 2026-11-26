@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import { getServerSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isDemoMode } from "@/lib/demo-mode";
 
 /** Escape `%`, `_`, and `\` for SQL LIKE patterns. */
 function likePattern(input: string) {
@@ -26,6 +27,16 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) {
     return NextResponse.json({ addresses: [] as string[] });
+  }
+
+  if (isDemoMode()) {
+    const addresses = [
+      "18 Cedar Lane",
+      "24 Oak Street",
+      "6 Maple Avenue",
+      "91 Hill Road",
+    ].filter((address) => address.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
+    return NextResponse.json({ addresses: addresses.slice(0, 15) });
   }
 
   try {

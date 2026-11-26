@@ -249,6 +249,7 @@ export function Sidebar(props: {
   userName?: string;
   children?: ReactNode;
   pendingVoidCount?: number;
+  demoMode?: boolean;
 }) {
   const role = props.role;
   const pathname = usePathname();
@@ -373,10 +374,15 @@ export function Sidebar(props: {
         </nav>
 
         <div className="px-4 pb-4">
-          <LogoutButton />
+          {props.demoMode ? (
+            <div className="rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-center text-xs font-semibold tracking-wide text-white">
+              READ-ONLY DEMO
+            </div>
+          ) : (
+            <LogoutButton />
+          )}
         </div>
       </div>
     </aside>
   );
 }
-
