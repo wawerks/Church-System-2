@@ -1,5 +1,20 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Static demo deployment
+
+The standalone frontend demo lives in [`static/index.html`](./static/index.html). It uses sample data in the browser and does not connect to the app's API or database. Demo edits are temporary and reset when the page is refreshed.
+
+To deploy only this demo from the repository on Vercel, create a **separate Vercel project** and configure it as follows:
+
+- **Root Directory:** `church-management-system/static`
+- **Framework Preset:** Other
+- **Build Command:** leave empty (no build is needed)
+- **Output Directory:** `.`
+
+This keeps the existing Next.js app and database setup unchanged; the separate project serves only the static demo directory. Do not use the repository's root Vercel project configuration for this demo deployment.
+
+For local preview, open `static/index.html` in a browser or serve the `static` directory with any static file server.
+
 ## Getting Started
 
 First, run the development server:
